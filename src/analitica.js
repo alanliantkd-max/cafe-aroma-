@@ -210,6 +210,55 @@ function ventasDelDia(ventas, fecha) {
   };
 }
 
+  /**
+ * Función constante O(1): Devuelve siempre el primer elemento sin importar el tamaño.
+ */
+function primeraVenta(listaVentas, contador = { operaciones: 0 }) {
+  contador.operaciones++; // 1 sola operación de acceso directo por índice
+  if (!listaVentas || listaVentas.length === 0) return null;
+  return listaVentas[0];
+}
+
+/**
+ * Versión instrumentada de totalVendido para medir O(n).
+ */
+function totalVendidoMedido(listaVentas, contador = { operaciones: 0 }) {
+  let acumuladorTotal = 0;
+
+  for (const venta of listaVentas) {
+    contador.operaciones++; // Cuenta cada vuelta del ciclo
+    if (venta && typeof venta.cantidad === 'number' && venta.cantidad > 0) {
+      acumuladorTotal += (venta.cantidad * 20000); // Precio base de prueba
+    }
+  }
+
+  return acumuladorTotal;
+}
+
+/**
+ * Versión instrumentada de ventaMayor para medir O(n).
+ */
+function ventaMayorMedida(listaVentas, contador = { operaciones: 0 }) {
+  if (!listaVentas || listaVentas.length === 0) return null;
+
+  let mayorRegistro = listaVentas[0];
+  let valorMaximo = mayorRegistro.cantidad;
+
+  for (const venta of listaVentas) {
+    contador.operaciones++; // Cuenta cada iteración del ciclo
+    const valorActual = venta.cantidad;
+    
+    if (valorActual > valorMaximo) {
+      contador.operaciones++; // Cuenta la comparación interna cuando se cumple
+      valorMaximo = valorActual;
+      mayorRegistro = venta;
+    }
+  }
+
+  return mayorRegistro;
+}
+
+
 module.exports = {
   limpiarTexto,
   claveTexto,
@@ -234,4 +283,7 @@ module.exports = {
   ventasOrdenadasPorValor,
   esFechaValida,
   ventasDelDia,
+  primeraVenta,
+  totalVendidoMedido,
+  ventaMayorMedida,
 };

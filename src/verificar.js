@@ -1,4 +1,4 @@
-const { ventas } = require('./datos');
+const { ventas } = require('./datos.js');
 const {
   totalVendido,
   totalVendidoM,
@@ -10,7 +10,7 @@ const {
   unidadesPorProducto,
   topProductosPorValor,
   ventasOrdenadasPorValor,
-} = require('./analitica');
+} = require('./analitica.js');
 
 const idsAntes = ventas.map((venta) => venta.id).join(',');
 

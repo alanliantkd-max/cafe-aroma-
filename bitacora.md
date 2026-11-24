@@ -313,3 +313,17 @@ El reporte se genera con `node src/reporte.js`. La gerente puede pasar las fecha
 | `node src/reproducir-errores.js` | Los dos errores se reproducen con la versión defectuosa y quedan corregidos en la v0.1. |
 
 El reporte también se probó con un arreglo vacío (todas las secciones muestran "No hay ventas registradas" o valores en cero) y con una fecha inválida (`2026-13-01`), que muestra un mensaje que indica el formato correcto.
+
+---
+
+## Análisis de Complejidad Temporal (Big O) - Minirreto 5
+
+### Predicciones previas a la medición:
+1. **`primeraVenta`**: Predijimos que se mantendría constante **$O(1)$** porque accede directamente al índice `0` sin importar si el arreglo tiene 100 o 100.000 elementos.
+2. **`totalVendidoMedido` y `ventaMayorMedida`**: Predijimos un comportamiento lineal **$O(n)$**, lo que significa que si el tamaño de los datos se multiplica por 10, la cantidad de operaciones en la consola también debería multiplicarse exactamente por 10.
+
+### Resultados y Justificación:
+- Al ejecutar `node src/medir.js`, la tabla generada por `console.table()` confirmó que las operaciones de la función constante se mantuvieron estables en `1`, mientras que las funciones lineales escalaron de forma proporcional con los incrementos de $n$ ($100 \rightarrow 1.000 \rightarrow 10.000 \rightarrow 100.000$).
+
+---
+
