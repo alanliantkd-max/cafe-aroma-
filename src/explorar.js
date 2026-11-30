@@ -1,4 +1,4 @@
-const { ventas } = require('./datos.js');
+const ventas = require('./datos.js');
 
 console.log('=== Café Origen · Exploración de datos ===\n');
 

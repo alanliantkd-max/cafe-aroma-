@@ -326,4 +326,40 @@ El reporte también se probó con un arreglo vacío (todas las secciones muestra
 - Al ejecutar `node src/medir.js`, la tabla generada por `console.table()` confirmó que las operaciones de la función constante se mantuvieron estables en `1`, mientras que las funciones lineales escalaron de forma proporcional con los incrementos de $n$ ($100 \rightarrow 1.000 \rightarrow 10.000 \rightarrow 100.000$).
 
 ---
+---
 
+## Tiempo, Memoria y Cadenas de Métodos (Minirreto 7)
+
+### 1. Comparación de recorridos, arreglos intermedios y Big O
+- **`totalCiudadCadena(ventas, ciudad)`**:
+  - **Recorridos completos:** **4 recorridos** (`map` para normalizar, `filter` para filtrar, `map` para calcular valor de venta y `reduce` para sumar)[cite: 16].
+  - **Arreglos nuevos creados:** **3 arreglos intermedios** (el del primer `map`, el del `filter` y el del segundo `map`).
+  - **Complejidad temporal:** $O(n)$ (en detalle $O(4n)$, que se simplifica a $O(n)$).
+  - **Complejidad espacial:** $O(n)$ por los arreglos intermedios creados proporcionales al tamaño de `ventas`.
+- **`totalCiudadUnaPasada(ventas, ciudad)`**:
+  - **Recorridos completos:** **1 solo recorrido** con ciclo `for...of`[cite: 16, 17].
+  - **Arreglos nuevos creados:** **0 arreglos intermedios** (solo variables escalares como `objetivo`, `total` y `ciudadNormalizada`)[cite: 16].
+  - **Complejidad temporal:** $O(n)$.
+  - **Complejidad espacial:** $O(1)$ de memoria adicional (espacio constante).
+
+### 2. ¿Por qué ambas son $O(n)$ en tiempo si una recorre 4 veces?
+- En notación Big O, las constantes multiplicativas se eliminan porque describen la tasa de crecimiento asintótica cuando $n$ crece mucho[cite: 16]. Recorrer el arreglo 4 veces ($4n$) sigue creciendo de forma lineal con respecto a $n$, por lo que $O(4n)$ se simplifica a **$O(n)$** (aunque en la práctica hacer 4 pasadas y crear arreglos toma más tiempo y memoria que hacer 1 pasada)[cite: 16, 17].
+
+### 3. Complejidad espacial de las funciones del motor
+- **Memoria adicional constante — $O(1)$**[cite: 16]:
+  - `valorVenta(venta)`: usa unas pocas variables locales.
+  - `primeraVenta(ventas)`: acceso directo por índice sin estructuras que crezcan con `n`.
+  - `totalVendido(ventas)` / `totalVendidoM(ventas)`: acumulador numérico único.
+  - `unidadesVendidas(ventas)` / `unidadesVendidasM(ventas)`: acumulador numérico único.
+  - `ventaMayor(ventas)`: guarda la referencia a un registro y un valor máximo.
+  - `ticketPromedio(ventas)`: suma y contador numérico.
+  - `ventasPorCiudad(ventas, ciudad)` / `totalCiudadUnaPasada(ventas, ciudad)`: acumulador numérico y variables de texto/comparación.
+- **Memoria proporcional a los datos — $O(n)$** (o $O(u)$ donde $u \le n$ es el número de claves únicas)[cite: 16]:
+  - `totalCiudadCadena(ventas, ciudad)`: crea arreglos intermedios proporcionales a `n`[cite: 16].
+  - `totalPorCiudad(ventas)`: crea un objeto diccionario con una entrada por cada ciudad distinta (en el peor caso, tantas ciudades como registros, $O(n)$)[cite: 16, 17].
+  - `unidadesPorProducto(ventas)` y `topProductosPorValor(ventas, k)`: acumulan en diccionarios por producto y generan arreglos de pares/ranking proporcionales a la cantidad de productos distintos (acotados por $n$ en el peor caso)[cite: 16, 17].
+  - `clientesRecurrentes(ventas)`: el arreglo `recurrentes` puede crecer hasta tener tantos elementos como clientes distintos existan (hasta $O(n)$ en el peor caso)[cite: 14, 16].
+
+### 4. Decisión final para `totalCiudad`
+- **Versión elegida:** `totalCiudadUnaPasada(ventas, ciudad)`[cite: 16, 17].
+- **Justificación:** Aunque `totalCiudadCadena` es expresiva y fácil de leer en muestras pequeñas, en un servidor con memoria limitada y volúmenes altos de datos evita crear múltiples arreglos intermedios y evita recorrer el arreglo 4 veces, manteniendo el mismo resultado exacto con menor presión sobre el recolector de basura y la memoria[cite: 16, 17].

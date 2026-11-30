@@ -1,4 +1,4 @@
-const { ventas } = require('./datos.js');
+const ventas = require('./datos.js');
 const {
   valorVenta,
   totalVendido,
@@ -6,7 +6,7 @@ const {
   ventaMayor,
   ticketPromedio,
   ventasPorCiudad,
-} = require('./analitica');
+} = require('./analitica.js');
 
 const casos = [
   { nombre: 'Completo (12)', datos: ventas },

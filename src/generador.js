@@ -42,4 +42,6 @@ function generarVentas(n) {
   return ventasGeneradas;
 }
 
+console.log(generarVentas(3));
+
 module.exports = generarVentas;

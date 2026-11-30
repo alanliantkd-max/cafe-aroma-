@@ -256,7 +256,69 @@ function ventaMayorMedida(listaVentas, contador = { operaciones: 0 }) {
   }
 
   return mayorRegistro;
+
 }
+
+  /**
+ * Devuelve un arreglo con los códigos de clientes que aparecen más de una vez
+ * en el historial de ventas (ciclos anidados + includes).
+ */
+function clientesRecurrentes(ventas) {
+  const recurrentes = [];
+
+  for (let i = 0; i < ventas.length; i++) {
+    for (let j = i + 1; j < ventas.length; j++) {
+      if (ventas[i].cliente === ventas[j].cliente && !recurrentes.includes(ventas[i].cliente)) {
+        recurrentes.push(ventas[i].cliente);
+      }
+    }
+  }
+
+  return recurrentes;
+
+  
+}
+
+/**
+ * Versión encadenada: normaliza ciudad con map, filtra con filter,
+ * calcula el valor con map y acumula con reduce.
+ */
+function totalCiudadCadena(ventas, ciudadBuscada) {
+  if (!Array.isArray(ventas) || !ciudadBuscada) return 0;
+
+  const objetivo = ciudadBuscada.trim().toLowerCase();
+
+  return ventas
+    .map((venta) => ({
+      ...venta,
+      ciudadNormalizada: venta && venta.ciudad ? venta.ciudad.trim().toLowerCase() : ""
+    }))
+    .filter((venta) => venta.ciudadNormalizada === objetivo)
+    .map((venta) => valorVenta(venta))
+    .reduce((acumulador, monto) => acumulador + monto, 0);
+}
+
+/**
+ * Versión de una sola pasada: recorre una vez con for...of sin crear arreglos intermedios.
+ */
+function totalCiudadUnaPasada(ventas, ciudadBuscada) {
+  if (!Array.isArray(ventas) || !ciudadBuscada) return 0;
+
+  const objetivo = ciudadBuscada.trim().toLowerCase();
+  let total = 0;
+
+  for (const venta of ventas) {
+    if (!venta || !venta.ciudad) continue;
+
+    const ciudadNormalizada = venta.ciudad.trim().toLowerCase();
+    if (ciudadNormalizada === objetivo) {
+      total += valorVenta(venta);
+    }
+  }
+
+  return total;
+}
+
 
 
 module.exports = {
@@ -286,4 +348,8 @@ module.exports = {
   primeraVenta,
   totalVendidoMedido,
   ventaMayorMedida,
+  clientesRecurrentes,
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
+
 };

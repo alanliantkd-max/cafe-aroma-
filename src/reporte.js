@@ -1,4 +1,4 @@
-const { ventas } = require('./datos.js');
+const ventas = require('./datos.js');
 const {
   claveTexto,
   valorVenta,
