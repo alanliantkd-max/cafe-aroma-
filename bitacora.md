@@ -363,3 +363,10 @@ El reporte también se probó con un arreglo vacío (todas las secciones muestra
 ### 4. Decisión final para `totalCiudad`
 - **Versión elegida:** `totalCiudadUnaPasada(ventas, ciudad)`[cite: 16, 17].
 - **Justificación:** Aunque `totalCiudadCadena` es expresiva y fácil de leer en muestras pequeñas, en un servidor con memoria limitada y volúmenes altos de datos evita crear múltiples arreglos intermedios y evita recorrer el arreglo 4 veces, manteniendo el mismo resultado exacto con menor presión sobre el recolector de basura y la memoria[cite: 16, 17].
+
+---
+
+## Revisión de Pares del Informe `RENDIMIENTO.md` (Minirreto 8)
+
+- **Respuesta y ajuste aplicado:**
+  - Se aclaró en la descripción y en la sección de riesgos que `u` representa la cantidad de **productos únicos** en el catálogo ($u \le n$). Dado que Café Origen maneja un catálogo acotado de productos frente a millones de transacciones, ordenar `u` elementos es mucho más rápido que ordenar todo el historial `n`.
