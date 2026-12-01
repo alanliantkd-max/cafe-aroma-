@@ -496,6 +496,105 @@ function primerClienteUnico(ventas) {
   return null;
 }
 
+/**
+ * Fuerza bruta O(n * k): calcula la suma de cada ventana de k días desde cero.
+ */
+function mejorSemanaBruta(dias, k) {
+  if (!Array.isArray(dias) || typeof k !== "number" || k <= 0 || k > dias.length) {
+    return null;
+  }
+
+  let mejorTotal = -Infinity;
+  let mejorInicio = 0;
+
+  for (let i = 0; i <= dias.length - k; i++) {
+    let sumaActual = 0;
+    for (let j = i; j < i + k; j++) {
+      sumaActual += dias[j];
+    }
+    if (sumaActual > mejorTotal) {
+      mejorTotal = sumaActual;
+      mejorInicio = i;
+    }
+  }
+
+  return {
+    total: mejorTotal,
+    inicioIndice: mejorInicio,
+    diaInicio: mejorInicio + 1
+  };
+}
+
+/**
+ * Ventana deslizante O(n): calcula la primera ventana de k días y luego
+ * desliza sumando el día que entra y restando el día que sale.
+ */
+function mejorSemana(dias, k) {
+  if (!Array.isArray(dias) || typeof k !== "number" || k <= 0 || k > dias.length) {
+    return null;
+  }
+
+  let sumaVentana = 0;
+  for (let i = 0; i < k; i++) {
+    sumaVentana += dias[i];
+  }
+
+  let mejorTotal = sumaVentana;
+  let mejorInicio = 0;
+
+  for (let i = k; i < dias.length; i++) {
+    sumaVentana = sumaVentana + dias[i] - dias[i - k];
+    if (sumaVentana > mejorTotal) {
+      mejorTotal = sumaVentana;
+      mejorInicio = i - k + 1;
+    }
+  }
+
+  return {
+    total: mejorTotal,
+    inicioIndice: mejorInicio,
+    diaInicio: mejorInicio + 1
+  };
+}
+
+/**
+ * Dos punteros sobre precios ordenados de menor a mayor:
+ * devuelve un objeto { par: [menor, mayor], suma } con la mayor suma <= presupuesto,
+ * o null si no existe ningún par válido.
+ */
+function parMasCercano(precios, presupuesto) {
+  if (!Array.isArray(precios) || precios.length < 2 || typeof presupuesto !== "number") {
+    return null;
+  }
+
+  const ordenados = [...precios].sort((a, b) => a - b);
+  let izq = 0;
+  let der = ordenados.length - 1;
+  let mejorPar = null;
+  let mejorSuma = -Infinity;
+
+  while (izq < der) {
+    const suma = ordenados[izq] + ordenados[der];
+
+    if (suma <= presupuesto) {
+      if (suma > mejorSuma) {
+        mejorSuma = suma;
+        mejorPar = [ordenados[izq], ordenados[der]];
+      }
+      izq++;
+    } else {
+      der--;
+    }
+  }
+
+  if (!mejorPar) return null;
+
+  return {
+    par: mejorPar,
+    suma: mejorSuma
+  };
+}
+
 module.exports = {
   limpiarTexto,
   claveTexto,
@@ -532,6 +631,9 @@ module.exports = {
   comboRegaloFuerzaBruta,
   comboRegalo,
   productoEstrellaPorCiudad,
-  primerClienteUnico
+  primerClienteUnico,
+  mejorSemanaBruta,
+  mejorSemana,
+  parMasCercano,
 
 };
