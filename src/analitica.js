@@ -280,6 +280,31 @@ function clientesRecurrentes(ventas) {
 }
 
 /**
+ * Versión optimizada en tiempo lineal O(n) usando dos Set:
+ * - vistos: registra clientes ya encontrados (búsqueda y adición en O(1)).
+ * - recurrentes: guarda clientes que aparecen más de una vez sin duplicados.
+ */
+function clientesRecurrentesSet(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return [];
+
+  const vistos = new Set();
+  const recurrentes = new Set();
+
+  for (const venta of ventas) {
+    if (!venta || !venta.cliente) continue;
+
+    const cliente = venta.cliente;
+    if (vistos.has(cliente)) {
+      recurrentes.add(cliente);
+    } else {
+      vistos.add(cliente);
+    }
+  }
+
+  return Array.from(recurrentes);
+}
+
+/**
  * Versión encadenada: normaliza ciudad con map, filtra con filter,
  * calcula el valor con map y acumula con reduce.
  */
@@ -319,7 +344,39 @@ function totalCiudadUnaPasada(ventas, ciudadBuscada) {
   return total;
 }
 
+/**
+ * Construye un Map con el número de compras por cliente en tiempo lineal O(n).
+ */
+function comprasPorCliente(ventas) {
+  const conteoClientes = new Map();
+  if (!Array.isArray(ventas) || ventas.length === 0) return conteoClientes;
 
+  for (const venta of ventas) {
+    if (!venta || !venta.cliente) continue;
+
+    const cliente = venta.cliente;
+    const actual = conteoClientes.has(cliente) ? conteoClientes.get(cliente) : 0;
+    conteoClientes.set(cliente, actual + 1);
+  }
+
+  return conteoClientes;
+}
+
+/**
+ * Obtiene los clientes recurrentes (compras > 1) a partir del Map de comprasPorCliente.
+ */
+function recurrentesDesdeMap(ventas) {
+  const mapaCompras = comprasPorCliente(ventas);
+  const recurrentes = [];
+
+  for (const [cliente, cantidadCompras] of mapaCompras.entries()) {
+    if (cantidadCompras > 1) {
+      recurrentes.push(cliente);
+    }
+  }
+
+  return recurrentes;
+}
 
 module.exports = {
   limpiarTexto,
@@ -349,7 +406,10 @@ module.exports = {
   totalVendidoMedido,
   ventaMayorMedida,
   clientesRecurrentes,
+  clientesRecurrentesSet,
   totalCiudadCadena,
   totalCiudadUnaPasada,
+  comprasPorCliente,
+  recurrentesDesdeMap,
 
 };
