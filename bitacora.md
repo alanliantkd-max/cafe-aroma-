@@ -370,3 +370,37 @@ El reporte también se probó con un arreglo vacío (todas las secciones muestra
 
 - **Respuesta y ajuste aplicado:**
   - Se aclaró en la descripción y en la sección de riesgos que `u` representa la cantidad de **productos únicos** en el catálogo ($u \le n$). Dado que Café Origen maneja un catálogo acotado de productos frente a millones de transacciones, ordenar `u` elementos es mucho más rápido que ordenar todo el historial `n`.
+
+  ---
+
+## Combos de Regalo y Frecuencias con `Map` (Minirreto 10)
+
+### 1. Traza de `comboRegalo(catalogo, 87000)` (versión optimizada con `Map`)
+- Recorremos el catálogo una sola vez manteniendo `vistosPorPrecio` (`Map` de `precio -> objetoProducto`):
+  1. `Origen Nariño 250 g` (`26000`): complemento `87000 - 26000 = 61000`. ¿Está `61000` en el `Map`? No. Guardamos `26000 -> Origen Nariño 250 g`.
+  2. `Origen Huila 500 g` (`42000`): complemento `87000 - 42000 = 45000`. ¿Está `45000` en el `Map`? Aún no. Guardamos `42000 -> Origen Huila 500 g`.
+  3. `Origen Sierra 500 g` (`45000`): complemento `87000 - 45000 = 42000`. ¿Está `42000` en el `Map`? **Sí**, corresponde a `Origen Huila 500 g` (producto distinto).
+  4. Devolvemos `[Origen Huila 500 g ($42.000), Origen Sierra 500 g ($45.000)]` cuya suma es `87.000`[cite: 10, 12].
+- Pruebas adicionales:
+  - Con `61.000`: encuentra `[Origen Nariño 250 g ($26.000), Taza de cerámica ($35.000)]`[cite: 10, 11].
+  - Con `50.000` (sin combinación posible): devuelve `null`[cite: 11].
+  - Con arreglo vacío `[]`: devuelve `null`[cite: 12].
+
+### 2. Producto estrella por ciudad y regla de desempate
+- `productoEstrellaPorCiudad(ventas)` agrupa las ventas por ciudad y lleva un `Map` de frecuencias por producto en cada ciudad, devolviendo el producto con mayor cantidad de apariciones en cada ciudad[cite: 11, 12].
+- **Regla de desempate:** Si dos o más productos empatan con la frecuencia máxima en una ciudad, se mantiene el producto que alcanzó primero esa frecuencia máxima durante el recorrido (`freq > maxFrecuencia`)[cite: 12].
+
+### 3. Primer cliente único (`primerClienteUnico`)
+- Usa un `Map` en dos recorridos lineales: el primer recorrido cuenta cuántas veces compra cada cliente y el segundo recorrido revisa el arreglo `ventas` en su orden original y devuelve el primer cliente cuya frecuencia total es `1`[cite: 11].
+- Con los datos del Día 1 devuelve `"C04"`[cite: 12].
+
+### 4. Análisis de complejidad de las tres funciones
+- **`comboRegalo` (optimizada con `Map`):**
+  - **Tiempo:** $O(n)$, donde $n$ es la cantidad de productos en el catálogo (un solo recorrido y búsquedas/inserciones promedio en $O(1)$ con `Map`), frente a la versión de fuerza bruta que era $O(n^2)$[cite: 11, 12].
+  - **Espacio:** $O(n)$ en el peor caso (si ningún complemento aparece antes, el `Map` guarda hasta $n$ entradas).
+- **`productoEstrellaPorCiudad(ventas)`:**
+  - **Tiempo:** $O(n + u)$, donde $n$ es el número de ventas y $u$ el número de pares ciudad-producto únicos (en notación simplificada respecto a los datos de entrada, lineal $O(n)$).
+  - **Espacio:** $O(u) \le O(n)$ por los `Map` anidados que almacenan frecuencias por ciudad y producto.
+- **`primerClienteUnico(ventas)`:**
+  - **Tiempo:** $O(n)$ (dos pasadas lineales sobre `ventas`, $O(2n) = O(n)$, con accesos en $O(1)$ al `Map`).
+  - **Espacio:** $O(c) \le O(n)$, donde $c$ es la cantidad de clientes distintos almacenados en el `Map`.

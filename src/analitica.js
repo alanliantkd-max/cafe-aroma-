@@ -378,6 +378,124 @@ function recurrentesDesdeMap(ventas) {
   return recurrentes;
 }
 
+/**
+ * Fuerza bruta O(n^2): prueba todos los pares de productos distintos.
+ */
+function comboRegaloFuerzaBruta(catalogo, valor) {
+  if (!Array.isArray(catalogo) || typeof valor !== "number") return null;
+
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      const a = catalogo[i];
+      const b = catalogo[j];
+      if (a.producto !== b.producto && a.precio + b.precio === valor) {
+        return [a, b];
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Versión optimizada O(n) con Map: recorre el catálogo una sola vez,
+ * consulta si ya vio el complemento (valor - precio) y guarda el precio actual.
+ */
+function comboRegalo(catalogo, valor) {
+  if (!Array.isArray(catalogo) || typeof valor !== "number") return null;
+
+  const vistosPorPrecio = new Map();
+
+  for (const item of catalogo) {
+    if (!item || typeof item.precio !== "number") continue;
+
+    const complemento = valor - item.precio;
+
+    if (vistosPorPrecio.has(complemento)) {
+      const previo = vistosPorPrecio.get(complemento);
+      if (previo.producto !== item.producto) {
+        return [previo, item];
+      }
+    }
+
+    if (!vistosPorPrecio.has(item.precio)) {
+      vistosPorPrecio.set(item.precio, item);
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Devuelve un objeto { [ciudad]: productoEstrella } con el producto que más veces
+ * aparece en las ventas de cada ciudad.
+ * Regla de desempate: ante empate en frecuencia, se conserva el que apareció primero.
+ */
+function productoEstrellaPorCiudad(ventas) {
+  const resultado = {};
+  if (!Array.isArray(ventas) || ventas.length === 0) return resultado;
+
+  const conteoPorCiudad = new Map();
+
+  for (const venta of ventas) {
+    if (!venta || !venta.ciudad || !venta.producto) continue;
+
+    const ciudad = venta.ciudad.trim();
+    const producto = venta.producto.trim();
+
+    if (!conteoPorCiudad.has(ciudad)) {
+      conteoPorCiudad.set(ciudad, new Map());
+    }
+
+    const frecuenciasProducto = conteoPorCiudad.get(ciudad);
+    const actual = frecuenciasProducto.has(producto) ? frecuenciasProducto.get(producto) : 0;
+    frecuenciasProducto.set(producto, actual + 1);
+  }
+
+  for (const [ciudad, frecuenciasProducto] of conteoPorCiudad.entries()) {
+    let estrella = null;
+    let maxFrecuencia = 0;
+
+    for (const [producto, freq] of frecuenciasProducto.entries()) {
+      if (freq > maxFrecuencia) {
+        maxFrecuencia = freq;
+        estrella = producto;
+      }
+    }
+
+    resultado[ciudad] = estrella;
+  }
+
+  return resultado;
+}
+
+/**
+ * Devuelve el primer cliente (en el orden de ventas) que aparece una sola vez
+ * en todo el historial usando un Map y dos recorridos lineales O(n).
+ */
+function primerClienteUnico(ventas) {
+  if (!Array.isArray(ventas) || ventas.length === 0) return null;
+
+  const frecuencias = new Map();
+
+  // Primer recorrido: contar cuántas veces aparece cada cliente
+  for (const venta of ventas) {
+    if (!venta || !venta.cliente) continue;
+    const cliente = venta.cliente;
+    frecuencias.set(cliente, (frecuencias.get(cliente) || 0) + 1);
+  }
+
+  // Segundo recorrido: devolver el primero en el orden original con frecuencia === 1
+  for (const venta of ventas) {
+    if (!venta || !venta.cliente) continue;
+    if (frecuencias.get(venta.cliente) === 1) {
+      return venta.cliente;
+    }
+  }
+
+  return null;
+}
+
 module.exports = {
   limpiarTexto,
   claveTexto,
@@ -411,5 +529,9 @@ module.exports = {
   totalCiudadUnaPasada,
   comprasPorCliente,
   recurrentesDesdeMap,
+  comboRegaloFuerzaBruta,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico
 
 };
