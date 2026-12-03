@@ -404,3 +404,34 @@ El reporte también se probó con un arreglo vacío (todas las secciones muestra
 - **`primerClienteUnico(ventas)`:**
   - **Tiempo:** $O(n)$ (dos pasadas lineales sobre `ventas`, $O(2n) = O(n)$, con accesos en $O(1)$ al `Map`).
   - **Espacio:** $O(c) \le O(n)$, donde $c$ es la cantidad de clientes distintos almacenados en el `Map`.
+
+  ---
+
+### Paso 5: Cierre de la semana en `bitacora.md`
+
+Agrega este cierre al final de tu `bitacora.md` resumiendo los 12 Minirretos y las estrategias de optimización aplicadas[cite: 13, 16]:
+
+```markdown
+---
+
+## Cierre de la Semana — Resumen de los 12 Minirretos y Estrategias de Optimización (`v1.0`)
+
+### Resumen de los 12 Minirretos
+1. **Primer tueste: el repositorio y los datos:** Definición del modelo de ventas en `datos.js`, casos borde y flujo inicial de Git[cite: 16].
+2. **Los números del día:** Indicadores básicos (`totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`) y manejo de arreglos vacíos[cite: 16].
+3. **Del ciclo al método:** Agrupaciones por ciudad y producto, rankings y verificación de resultados[cite: 16].
+4. **Analítica v0.1:** Primer reporte consolidado por consola y depuración inicial[cite: 16].
+5. **¿Cuánto cuesta cada reporte?:** Creación de `generador.js`, conteo de operaciones y medición con distintos tamaños de entrada[cite: 16].
+6. **El reporte que se volvió lento:** Diagnóstico del cuello de botella cuadrático $O(n^2)$ en `clientesRecurrentes` con mediciones reales[cite: 16].
+7. **Tiempo, memoria y cadenas:** Comparación de `totalCiudadCadena` ($O(n)$ tiempo y espacio con arreglos intermedios) vs `totalCiudadUnaPasada` ($O(n)$ tiempo, $O(1)$ espacio adicional)[cite: 16].
+8. **Analítica v0.2:** Elaboración de `RENDIMIENTO.md` con tabla de complejidades, proyección a `1.000.000` de ventas, riesgos y plan de optimización[cite: 16].
+9. **Clientes recurrentes en tiempo lineal:** Optimización de $O(n^2)$ a $O(n)$ usando `Set` y `Map`[cite: 16].
+10. **Combos de regalo y frecuencias:** Catálogo en `catalogo.js`, búsqueda de complementos con `Map` (`comboRegalo`), frecuencias por ciudad (`productoEstrellaPorCiudad`) y `primerClienteUnico`[cite: 16].
+11. **La mejor racha y el presupuesto exacto:** Ventana deslizante de tamaño fijo en $O(n)$ (`mejorSemana`) y dos punteros sobre datos ordenados en $O(n \log n)$ (`parMasCercano`)[cite: 16].
+12. **Analítica Café Origen v1.0: lanzamiento:** Integración en `src/reporte.js` con soporte `process.argv`, medición `v0.1` vs `v1.0`, `README.md` de producto, cierre de bitácora y prueba de clonación limpia[cite: 13, 16].
+
+### Estrategias de resolución aplicadas en cada optimización
+- **Búsqueda en tiempo constante con `Map` y `Set` (búsqueda de complementos y frecuencias):** Evita recorrer arreglos repetidamente o anidar ciclos (`O(n^2)` -> `O(n)`), intercambiando memoria adicional $O(u)$ por velocidad de consulta $O(1)$ promedio.
+- **Recorrido único sin arreglos intermedios:** Reemplaza cadenas de métodos que crean múltiples copias del arreglo por un solo `for...of` con acumuladores, reduciendo memoria y presión sobre el recolector de basura.
+- **Ventana deslizante de tamaño fijo:** Mantiene la suma de una subsecuencia de longitud `k` y al avanzar suma el elemento entrante y resta el saliente (`O(n * k)` -> `O(n)`).
+- **Dos punteros sobre arreglo ordenado:** Tras ordenar numéricamente (`O(n log n)`), acerca o aleja punteros desde los extremos según si la suma supera o no el presupuesto, evitando revisar todos los pares posibles.

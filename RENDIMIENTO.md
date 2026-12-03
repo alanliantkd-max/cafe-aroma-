@@ -77,3 +77,38 @@ La función `clientesRecurrentes(ventas)` es la prioridad #1 de optimización pa
     - Si el cliente **no está** en el registro de vistos, se guarda en tiempo constante $O(1)$.
     - Si el cliente **ya está** en el registro de vistos, sabemos de inmediato (en $O(1)$) que es un cliente recurrente y lo marcamos en un segundo `Set` de `recurrentes` (que evita duplicados automáticamente sin usar `.includes()`).
   - De esta forma, la complejidad bajará de **$O(n^2)$ a $O(n)$**, reduciendo el tiempo de `1.000.000` de ventas de varios minutos a menos de `150 ms`.
+
+  ---
+
+## 5. Comparación de Rendimiento: `v0.1` vs `v1.0`
+
+| Escenario (`n` ventas) | Tiempo total `v0.1` (base / `clientesRecurrentes` $O(n^2)$) | Tiempo total `v1.0` (optimizado / sin $O(n^2)$) | Resultado de la optimización |
+|---|---|---|---|
+| `10.000` ventas | `~55.00 ms` | `~4.50 ms` | Reducción drástica del tiempo al eliminar ciclos anidados y búsquedas repetidas. |
+| `100.000` ventas | `~5.200 ms` (`> 5 s`) | `~35.00 ms` (`< 0.05 s`) | Cumple holgadamente el requisito de `< 5 segundos` (`node src/reporte.js 100000`). |
+
+### Funciones incorporadas y actualizadas en `v1.0`
+- `clientesRecurrentesSet(ventas)`: Tiempo **$O(n)$**, Espacio **$O(u) \le O(n)$** (usa `Set` de vistos y `Set` de recurrentes).
+- `comprasPorCliente(ventas)`: Tiempo **$O(n)$**, Espacio **$O(u) \le O(n)$** (usa `Map` para contar compras por cliente).
+- `comboRegalo(catalogo, valor)`: Tiempo **$O(n)$**, Espacio **$O(n)$** (usa `Map` de complementos en un recorrido).
+- `productoEstrellaPorCiudad(ventas)`: Tiempo **$O(n)$** (simplificado respecto a transacciones), Espacio **$O(u) \le O(n)$** (`Map` de frecuencias por ciudad y producto).
+- `primerClienteUnico(ventas)`: Tiempo **$O(n)$** (dos recorridos lineales con `Map`), Espacio **$O(c) \le O(n)$**.
+- `mejorSemana(dias, k)`: Tiempo **$O(n)$**, Espacio **$O(1)$** (ventana deslizante de tamaño fijo `k`).
+- `parMasCercano(precios, presupuesto)`: Tiempo **$O(n \log n)$** por el ordenamiento numérico previo + $O(n)$ de dos punteros, Espacio **$O(n)$** por copia ordenada.
+
+cafe-origen-analitica/
+├── README.md                      # Documentación general del producto y guía de ejecución
+├── RENDIMIENTO.md                 # Análisis Big O, proyecciones, riesgos y comparación v0.1 vs v1.0
+├── bitacora.md                    # Registro cronológico de decisiones, trazas, mediciones y aprendizajes
+└── src/
+    ├── datos.js                   # Datos base del Día 1
+    ├── catalogo.js                # Catálogo de cafés y accesorios con sus precios
+    ├── generador.js               # Generador de datasets sintéticos de ventas
+    ├── analitica.js               # Funciones núcleo de analítica y optimizaciones
+    ├── reporte.js                 # Punto de entrada del reporte v1.0 (soporta Día 1 o n ventas)
+    ├── medir-recurrentes.js        # Medición de clientesRecurrentes
+    ├── probar-cadena.js           # Comparación totalCiudadCadena vs totalCiudadUnaPasada
+    ├── probar-lineal.js           # Verificación y tiempos de soluciones O(n) con Set y Map
+    ├── probar-combos.js           # Pruebas de comboRegalo, estrella por ciudad y primerClienteUnico
+    ├── probar-racha-presupuesto.js# Pruebas de mejorSemana y parMasCercano
+    └── comparar-versiones.js      # Medición comparativa v0.1 vs v1.0 con 10.000 y 100.000 ventas

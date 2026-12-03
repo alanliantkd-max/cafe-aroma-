@@ -69,3 +69,19 @@ El detalle de cada decisión está en [`bitacora.md`](bitacora.md).
 ## Versiones
 
 - **v0.1**: primer reporte de negocio; corrige la ciudad duplicada y el ticket promedio `NaN`.
+
+# Café Origen — Motor de Analítica (`v1.0`)
+
+Motor de analítica en JavaScript (Node.js) para **Café Origen**, diseñado para procesar transacciones de venta, calcular indicadores comerciales, detectar clientes recurrentes y clientes de primera compra, sugerir combos de regalo, identificar el producto estrella por ciudad y analizar rachas y presupuestos en tiempos rápidos.
+
+---
+
+## Cómo ejecutar el proyecto
+
+### Requisitos previos
+- Tener instalado **Node.js** (versión 18 o superior recomendada) y **Git**.
+
+### 1. Clonar el repositorio
+```bash
+git clone [https://github.com/alanliantkd-max/cafe-origen-analitica.git](https://github.com/alanliantkd-max/cafe-origen-analitica.git)
+cd cafe-origen-analitica

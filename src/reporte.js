@@ -1,4 +1,6 @@
 const ventas = require('./datos.js');
+const generarVentas = require("./generador.js");
+const catalogo = require("./catalogo.js");
 const {
   claveTexto,
   valorVenta,
@@ -11,6 +13,13 @@ const {
   unidadesPorProducto,
   topProductosPorValor,
   ventasDelDia,
+  totalCiudadUnaPasada,
+  clientesRecurrentesSet,
+  productoEstrellaPorCiudad,
+  primerClienteUnico,
+  comboRegalo,
+  mejorSemana,
+  parMasCercano,
 } = require('./analitica');
 
 const ANCHO = 64;
@@ -217,5 +226,96 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
+const ventasDiariasSeptiembre = [
+  320, 410, 280, 390, 510, 620, 700, 300, 290, 450,
+  480, 530, 610, 680, 350, 330, 420, 470, 560, 640,
+  710, 380, 360, 440, 500, 590, 650, 720, 400, 370
+];
 
-module.exports = { generarReporte, revisarReporte };
+function obtenerDataset() {
+  const arg = process.argv[2];
+  if (!arg) {
+    return {
+      ventas: Array.isArray(ventas) ? ventas : [],
+      etiqueta: "Datos reales — Día 1"
+    };
+  }
+
+  const n = Number(arg);
+  if (!Number.isFinite(n) || n <= 0) {
+    console.error(`Argumento inválido "${arg}". Uso: node src/reporte.js [cantidad_ventas]`);
+    process.exit(1);
+  }
+
+  const cantidad = Math.floor(n);
+  return {
+    ventas: generarVentas(cantidad),
+    etiqueta: `Datos generados (${cantidad.toLocaleString("es-CO")} ventas)`
+  };
+}
+
+function ejecutarReporte() {
+  const tInicio = performance.now();
+  const { ventas, etiqueta } = obtenerDataset();
+
+  const total = totalVendido(ventas);
+  const unidades = unidadesVendidas(ventas);
+  const mayor = ventaMayor(ventas);
+  const promedio = ticketPromedio(ventas);
+  const porCiudad = totalPorCiudad(ventas);
+  const porProducto = unidadesPorProducto(ventas);
+  const top3Productos = topProductosPorValor(ventas, 3);
+  const totalMedellin = totalCiudadUnaPasada(ventas, "Medellín");
+  const recurrentes = clientesRecurrentesSet(ventas);
+  const estrellasCiudad = productoEstrellaPorCiudad(ventas);
+  const clienteCupon = primerClienteUnico(ventas);
+  const combo87k = comboRegalo(catalogo, 87000);
+
+  const serieDiaria = ventas.length >= 30
+    ? ventas.slice(0, 30).map((v) => Math.max(1, Math.round(Number(v.precio) || 100)))
+    : ventasDiariasSeptiembre;
+  const racha7Dias = mejorSemana(serieDiaria, 7);
+
+  const preciosCatalogo = catalogo.map((item) => item.precio);
+  const sugerenciaPresupuesto100k = parMasCercano(preciosCatalogo, 100000);
+
+  const tFin = performance.now();
+  const duracionMs = tFin - tInicio;
+
+  console.log("==========================================================");
+  console.log("         CAFÉ ORIGEN — MOTOR DE ANALÍTICA v1.0");
+  console.log(`Fuente: ${etiqueta}`);
+  console.log("==========================================================");
+
+  console.log("\n--- 1. INDICADORES GENERALES ---");
+  console.log("Registros analizados:", ventas.length);
+  console.log("Total vendido ($):", total);
+  console.log("Unidades vendidas:", unidades);
+  console.log("Ticket promedio ($):", Number(promedio.toFixed(2)));
+  console.log("Venta mayor:", mayor);
+
+  console.log("\n--- 2. REPORTES POR CIUDAD Y PRODUCTO ---");
+  console.log("Total por ciudad:", porCiudad);
+  console.log("Total Medellín (una pasada O(n)):", totalMedellin);
+  console.log("Unidades por producto:", porProducto);
+  console.log("Top 3 productos por valor:", top3Productos);
+
+  console.log("\n--- 3. CLIENTES Y CAMPAÑA ---");
+  console.log(`Clientes recurrentes (${recurrentes.length}):`, recurrentes);
+  console.log("Producto estrella por ciudad:", estrellasCiudad);
+  console.log("Primer cliente único (cupón regreso):", clienteCupon);
+  console.log(
+    "Combo regalo sugerido ($87.000):",
+    combo87k ? combo87k.map((p) => `${p.producto} ($${p.precio})`) : "Sin combinación"
+  );
+
+  console.log("\n--- 4. RACHA Y PRESUPUESTO ---");
+  console.log("Mejor racha (7 días consecutivos):", racha7Dias);
+  console.log("Par más cercano a presupuesto $100.000:", sugerenciaPresupuesto100k);
+
+  console.log("\n----------------------------------------------------------");
+  console.log(`Tiempo total de ejecución del reporte v1.0: ${duracionMs.toFixed(2)} ms (${(duracionMs / 1000).toFixed(4)} s)`);
+  console.log("==========================================================");
+}
+
+ejecutarReporte();
